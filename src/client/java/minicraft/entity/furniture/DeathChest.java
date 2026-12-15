@@ -1,5 +1,7 @@
 package minicraft.entity.furniture;
 
+import java.util.List;
+
 import minicraft.core.Game;
 import minicraft.core.Updater;
 import minicraft.core.io.Localization;
@@ -14,6 +16,7 @@ import minicraft.gfx.SpriteLinker.SpriteType;
 import minicraft.item.Inventory;
 import minicraft.item.Item;
 import minicraft.item.StackableItem;
+import minicraft.saveload.Version;
 
 public class DeathChest extends Chest {
 	private static LinkedSprite normalSprite = new LinkedSprite(SpriteType.Entity, "chest");
@@ -119,5 +122,18 @@ public class DeathChest extends Chest {
 	@Override
 	public Inventory getInventory() {
 		return inventory;
+	}
+	
+	@Override
+	public void writeExtra(List<String> out) {
+	    super.writeExtra(out);
+	    out.add(String.valueOf(time));
+	}
+
+	@Override
+	public void readExtra(List<String> extra, Version worldVer) {
+		int last = extra.size() - 1; // The last entry is the time, after the items.
+		loadItems(extra, last, worldVer);
+		time = Integer.parseInt(extra.get(last));
 	}
 }

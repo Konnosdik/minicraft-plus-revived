@@ -1,5 +1,7 @@
 package minicraft.entity.mob;
 
+import java.util.List;
+
 import minicraft.core.Game;
 import minicraft.core.Renderer;
 import minicraft.entity.Direction;
@@ -13,6 +15,7 @@ import minicraft.gfx.SpriteLinker.SpriteType;
 import minicraft.item.PotionType;
 import minicraft.level.tile.Tile;
 import minicraft.level.tile.Tiles;
+import minicraft.saveload.Version;
 
 public abstract class Mob extends Entity {
 
@@ -310,5 +313,13 @@ public abstract class Mob extends Entity {
 	 */
 	public int calculateEntityDamage(Entity attacker, int damage) {
 		return damage;
+	}
+	
+	@Override
+	public void writeExtra(List<String> out) { out.add(String.valueOf(health)); }
+
+	@Override
+	public void readExtra(List<String> extra, Version worldVer) {
+		health = Integer.parseInt(extra.get(0));
 	}
 }

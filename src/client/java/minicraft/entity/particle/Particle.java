@@ -58,4 +58,7 @@ public class Particle extends Entity implements ClientTickable {
 	public boolean isSolid() {
 		return false;
 	}
+	
+	@Override
+	public boolean isSaveable() { return false; }
 }

@@ -12,6 +12,7 @@ import minicraft.item.Item;
 import minicraft.item.Items;
 import minicraft.saveload.Load;
 import minicraft.screen.ContainerDisplay;
+import minicraft.saveload.Version;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -88,5 +89,34 @@ public class Chest extends Furniture implements ItemHolder {
 			level.dropItem(x, y, items.toArray(new Item[0]));
 		}
 		super.die();
+	}
+	
+	@Override
+	public void writeExtra(List<String> out) {
+		for (int i = 0; i < getInventory().invSize(); i++) { // getInventory(): DeathChest has its own inventory.
+			out.add(getInventory().get(i).getData());
+		}
+	}
+
+	@Override
+	public void readExtra(List<String> extra, Version worldVer) {
+		loadItems(extra, extra.size(), worldVer);
+	}
+
+	/**
+	 * Loads the first {@code count} entries of the saved data as the items of this chest.
+	 * @param extra The saved data of this chest: the items, followed by any data of a subclass.
+	 * @param count The number of entries at the start of {@code extra} that are items.
+	 * @param worldVer The version of the world being loaded.
+	 */
+	protected void loadItems(List<String> extra, int count, Version worldVer) {
+		for (int i = 0; i < count; i++) {
+			String itemData = Load.subOldName(extra.get(i), worldVer);
+
+			if (itemData.contains("Power Glove")) continue;
+			if (itemData.contains("Totem of Wind")) continue;
+
+			getInventory().add(Items.get(itemData));
+		}
 	}
 }

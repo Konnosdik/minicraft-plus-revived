@@ -1,5 +1,7 @@
 package minicraft.entity.furniture;
 
+import java.util.List;
+
 import minicraft.core.Game;
 import minicraft.core.io.Localization;
 import minicraft.entity.Direction;
@@ -54,5 +56,9 @@ public class KnightStatue extends Furniture {
 	public int getBossHealth() {
 		return bossHealth;
 	}
-}
 
+	@Override
+	public void writeExtra(List<String> out) {
+		out.add(String.valueOf(getBossHealth()));
+	}
+}

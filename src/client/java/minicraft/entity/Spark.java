@@ -89,4 +89,7 @@ public class Spark extends Entity {
 	public String getData() {
 		return owner.eid + "";
 	}
+	
+	@Override
+	public boolean isSaveable() { return false; }
 }

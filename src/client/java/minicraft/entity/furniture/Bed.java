@@ -128,4 +128,9 @@ public class Bed extends Furniture {
 
 		playersAwake = 1;
 	}
+
+	@Override
+	public String getSaveName() {
+		return name;
+	}
 }

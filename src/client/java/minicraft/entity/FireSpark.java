@@ -116,4 +116,7 @@ public class FireSpark extends Entity {
 	public String getData() {
 		return owner.eid + "";
 	}
+	
+	@Override
+	public boolean isSaveable() { return false; }
 }

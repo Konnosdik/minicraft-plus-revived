@@ -417,21 +417,15 @@ public class Save {
 		StringBuilder extradata = new StringBuilder();
 
 		// Don't even write ItemEntities or particle effects; Spark... will probably is saved, eventually; it presents an unfair cheat to remove the sparks by reloading the Game.
-
-		if (isLocalSave && (e instanceof ItemEntity || e instanceof Arrow || e instanceof Spark || e instanceof FireSpark || e instanceof Particle)) // Write these only when sending a world, not writing it. (RemotePlayers are saved separately, when their info is received.)
+		
+		if (isLocalSave && !e.isSaveable()) // Write these only when sending a world, not writing it. (RemotePlayers are saved separately, when their info is received.)
 			return "";
 
 		if (!isLocalSave)
 			extradata.append(":").append(e.eid);
-
-		if (e instanceof Mob) {
-			Mob m = (Mob) e;
-			extradata.append(":").append(m.health);
-			if (e instanceof EnemyMob)
-				extradata.append(":").append(((EnemyMob) m).lvl);
-			else if (e instanceof Sheep)
-				extradata.append(":").append(((Sheep) m).cut); // Saves if the sheep is cut. If not, we could reload the save and the wool would regenerate.
-		} else if (e instanceof Chest) {
+		
+		
+			if (e instanceof Chest) {
 			Chest chest = (Chest) e;
 
 			for (int ii = 0; ii < chest.getInventory().invSize(); ii++) {

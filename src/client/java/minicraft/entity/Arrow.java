@@ -96,4 +96,7 @@ public class Arrow extends Entity implements ClientTickable {
 	public void render(Screen screen) {
 		screen.render(x - 4, y - 4, sprite);
 	}
+	
+	@Override
+	public boolean isSaveable() { return false; }
 }

@@ -6,44 +6,16 @@ import minicraft.core.World;
 import minicraft.core.io.FileHandler;
 import minicraft.core.io.Localization;
 import minicraft.core.io.Settings;
-import minicraft.entity.Arrow;
-import minicraft.entity.Direction;
 import minicraft.entity.Entity;
-import minicraft.entity.FireSpark;
-import minicraft.entity.ItemEntity;
-import minicraft.entity.Spark;
-import minicraft.entity.furniture.Bed;
-import minicraft.entity.furniture.Chest;
-import minicraft.entity.furniture.Crafter;
 import minicraft.entity.furniture.DeathChest;
 import minicraft.entity.furniture.DungeonChest;
-import minicraft.entity.furniture.KnightStatue;
 import minicraft.entity.furniture.Lantern;
-import minicraft.entity.furniture.Spawner;
-import minicraft.entity.furniture.Tnt;
 import minicraft.entity.mob.AirWizard;
-import minicraft.entity.mob.Cow;
-import minicraft.entity.mob.Creeper;
-import minicraft.entity.mob.EnemyMob;
-import minicraft.entity.mob.Knight;
-import minicraft.entity.mob.Mob;
-import minicraft.entity.mob.MobAi;
-import minicraft.entity.mob.ObsidianKnight;
-import minicraft.entity.mob.Pig;
 import minicraft.entity.mob.Player;
-import minicraft.entity.mob.Sheep;
-import minicraft.entity.mob.Skeleton;
-import minicraft.entity.mob.Slime;
 import minicraft.entity.mob.Snake;
-import minicraft.entity.mob.Zombie;
-import minicraft.entity.particle.FireParticle;
-import minicraft.entity.particle.SmashParticle;
-import minicraft.entity.particle.TextParticle;
-import minicraft.entity.vehicle.Boat;
 import minicraft.gfx.Color;
 import minicraft.gfx.Point;
 import minicraft.item.ArmorItem;
-import minicraft.item.DyeItem;
 import minicraft.item.Inventory;
 import minicraft.item.Item;
 import minicraft.item.Items;
@@ -54,7 +26,6 @@ import minicraft.item.StackableItem;
 import minicraft.level.ChunkManager;
 import minicraft.level.Level;
 import minicraft.level.tile.Tiles;
-import minicraft.network.Network;
 import minicraft.screen.AchievementsDisplay;
 import minicraft.screen.CraftingDisplay;
 import minicraft.screen.LoadingDisplay;
@@ -1226,7 +1197,7 @@ public class Load {
 			CraftingDisplay.resetRecipeUnlocks();
 	}
 
-	protected static String subOldName(String name, Version worldVer) {
+	public static String subOldName(String name, Version worldVer) {
 		if (worldVer.compareTo(new Version("1.9.4-dev4")) < 0) {
 			name = name.replace("Hatchet", "Axe").replace("Pick", "Pickaxe").replace("Pickaxeaxe", "Pickaxe").replace("Spade", "Shovel").replace("Pow glove", "Power Glove").replace("II", "").replace("W.Bucket", "Water Bucket").replace("L.Bucket", "Lava Bucket").replace("G.Apple", "Gold Apple").replace("St.", "Stone").replace("Ob.", "Obsidian").replace("I.Lantern", "Iron Lantern").replace("G.Lantern", "Gold Lantern").replace("BrickWall", "Wall").replace("Brick", " Brick").replace("Wall", " Wall").replace("  ", " ");
 			if (name.equals("Bucket"))
@@ -1327,7 +1298,7 @@ public class Load {
 		}
 		for (String name : data) {
 			if (name.startsWith("Player")) continue;
-			loadEntity(name, worldVer, true);
+			loadEntity(name, worldVer);
 		}
 
 		for (int i = 0; i < World.levels.length; i++) {
@@ -1336,272 +1307,40 @@ public class Load {
 		}
 	}
 
+	/**
+	 * Loads one entity from a line of the entity save file and adds it to its level.
+	 * A line looks like {@code Name[x:y:<entity-specific data>:<level index>]}.
+	 * @param entityData The saved line.
+	 * @param worldVer The version of the world being loaded.
+	 * @return The loaded entity, or null if the line is empty or the entity is not loaded.
+	 */
 	@Nullable
-	public static Entity loadEntity(String entityData, Version worldVer, boolean isLocalSave) {
+	public static Entity loadEntity(String entityData, Version worldVer) {
 		entityData = entityData.trim();
 		if (entityData.length() == 0) return null;
 
-		String[] stuff = entityData.substring(entityData.indexOf("[") + 1, entityData.indexOf("]")).split(":"); // This gets everything inside the "[...]" after the entity name.
-		List<String> info = new ArrayList<>(Arrays.asList(stuff));
-
-		String entityName = entityData.substring(0, entityData.indexOf("[")); // This gets the text before "[", which is the entity name.
+		String entityName = entityData.substring(0, entityData.indexOf("[")); // The text before "[" is the entity name.
+		List<String> info = Arrays.asList(entityData.substring(entityData.indexOf("[") + 1, entityData.indexOf("]")).split(":")); // Everything inside the "[...]".
 
 		int x = Integer.parseInt(info.get(0));
 		int y = Integer.parseInt(info.get(1));
+		int curLevel = Integer.parseInt(info.get(info.size() - 1));
+		List<String> extra = info.subList(2, info.size() - 1); // The entity-specific data.
 
-		int eid = -1;
-		if (!isLocalSave) {
-			eid = Integer.parseInt(info.remove(2));
-
-			// If I find an entity that is loaded locally, but on another level in the entity data provided, then I ditch the current entity and make a new one from the info provided.
-			Entity existing = Network.getEntity(eid);
-
-			if (existing != null) {
-				// Existing one is out of date; replace it.
-				existing.remove();
-				Game.levels[Game.currentLevel].add(existing);
-				return null;
-			}
-		}
-
-		Entity newEntity;
-
-		if (entityName.equals("Spark") && !isLocalSave) {
-			int awID = Integer.parseInt(info.get(2));
-			Entity sparkOwner = Network.getEntity(awID);
-			if (sparkOwner instanceof AirWizard)
-				newEntity = new Spark((AirWizard) sparkOwner, x, y);
-			else {
-				Logging.SAVELOAD.error("Failed to load Spark; owner id doesn't point to a correct entity");
-				return null;
-			}
-		} else if (entityName.contains(" Bed")) { // with a space, meaning that the bed has a color name in the front
-			String colorName = entityName.substring(0, entityName.length() - 4).toUpperCase().replace(' ', '_');
-			try {
-				newEntity = new Bed(DyeItem.DyeColor.valueOf(colorName));
-			} catch (IllegalArgumentException e) {
-				Logging.SAVELOAD.error("Invalid bed variant: `{}`, skipping.", entityName);
-				return null;
-			}
-		} else {
-			int mobLvl = 1;
-			if (!Crafter.names.contains(entityName)) { // Entity missing debugging
-				try {
-					Class.forName("minicraft.entity.mob." + entityName);
-				} catch (ClassNotFoundException ignored) {
-				}
-			}
-
-			// Check for level of AirWizard
-			if (entityName.equals("AirWizard")) {
-				mobLvl = Integer.parseInt(stuff[3]);
-			}
-
-			newEntity = getEntity(entityName.substring(entityName.lastIndexOf(".") + 1), mobLvl);
-		}
-
-		if (entityName.equals("FireSpark") && !isLocalSave) {
-			int obID = Integer.parseInt(info.get(2));
-			Entity sparkOwner = Network.getEntity(obID);
-			if (sparkOwner instanceof ObsidianKnight)
-				newEntity = new FireSpark((ObsidianKnight) sparkOwner, x, y);
-			else {
-				Logging.SAVELOAD.error("Failed to load FireSpark; owner id doesn't point to a correct entity");
-				return null;
-			}
-		}
-
+		Entity newEntity = EntityRegistry.create(entityName.substring(entityName.lastIndexOf(".") + 1), extra);
 		if (newEntity == null)
 			return null;
 
-		if (newEntity instanceof Mob) { // This is structured the same way as in Save.java.
-			Mob mob = (Mob) newEntity;
-			mob.health = Integer.parseInt(info.get(2));
+		newEntity.readExtra(extra, worldVer);
+		newEntity.eid = -1; // A new one will be generated when adding it to the level.
 
-			Class<?> c = null;
-			try {
-				c = Class.forName("minicraft.entity.mob." + entityName);
-			} catch (ClassNotFoundException e) {
-				e.printStackTrace();
-			}
-
-			if (EnemyMob.class.isAssignableFrom(c)) {
-				EnemyMob enemyMob = ((EnemyMob) mob);
-				enemyMob.lvl = Integer.parseInt(info.get(info.size() - 2));
-
-				if (enemyMob.lvl == 0) {
-					Logging.SAVELOAD.debug("Level 0 mob: " + entityName);
-					enemyMob.lvl = 1;
-				} else if (enemyMob.lvl > enemyMob.getMaxLevel()) {
-					enemyMob.lvl = enemyMob.getMaxLevel();
-				}
-
-				mob = enemyMob;
-			} else if (worldVer.compareTo(new Version("2.0.7-dev1")) >= 0) { // If the version is more or equal to 2.0.7-dev1
-				if (newEntity instanceof Sheep) {
-					Sheep sheep = ((Sheep) mob);
-					if (info.get(3).equalsIgnoreCase("true")) {
-
-						sheep.cut = true;
-					}
-
-					mob = sheep;
-				}
-			}
-
-			newEntity = mob;
-		} else if (newEntity instanceof Chest) {
-			Chest chest = (Chest) newEntity;
-			boolean isDeathChest = chest instanceof DeathChest;
-			boolean isDungeonChest = chest instanceof DungeonChest;
-			List<String> chestInfo = info.subList(2, info.size() - 1);
-
-			int endIdx = chestInfo.size() - (isDeathChest || isDungeonChest ? 1 : 0);
-			for (int idx = 0; idx < endIdx; idx++) {
-				String itemData = subOldName(chestInfo.get(idx), worldVer);
-
-				if (itemData.contains("Power Glove")) continue;
-				if (itemData.contains("Totem of Wind")) continue;
-
-				Item item = Items.get(itemData);
-				chest.getInventory().add(item);
-			}
-
-			if (isDeathChest) {
-				((DeathChest) chest).time = Integer.parseInt(chestInfo.get(chestInfo.size() - 1));
-			} else if (isDungeonChest) {
-				((DungeonChest) chest).setLocked(Boolean.parseBoolean(chestInfo.get(chestInfo.size() - 1)));
-				if (((DungeonChest) chest).isLocked())
-					World.levels[Integer.parseInt(info.get(info.size() - 1))].chestCount++;
-			}
-
-			newEntity = chest;
-		} else if (newEntity instanceof Spawner) {
-			MobAi mob = (MobAi) getEntity(info.get(2).substring(info.get(2).lastIndexOf(".") + 1), Integer.parseInt(info.get(3)));
-			if (mob != null)
-				newEntity = new Spawner(mob);
-		} else if (newEntity instanceof Lantern && worldVer.compareTo(new Version("1.9.4")) >= 0 && info.size() > 3) {
-			newEntity = new Lantern(Lantern.Type.values()[Integer.parseInt(info.get(2))]);
-		} else if (newEntity instanceof KnightStatue) {
-			int health = Integer.parseInt(info.get(2));
-			newEntity = new KnightStatue(health);
-		} else if (newEntity instanceof Boat) {
-			newEntity = new Boat(Direction.getDirection(Integer.parseInt(info.get(2))));
-		}
-
-		if (!isLocalSave) {
-			if (newEntity instanceof Arrow) {
-				int ownerID = Integer.parseInt(info.get(2));
-				Mob m = (Mob) Network.getEntity(ownerID);
-				if (m != null) {
-					Direction dir = Direction.values[Integer.parseInt(info.get(3))];
-					int dmg = Integer.parseInt(info.get(5));
-					newEntity = new Arrow(m, x, y, dir, dmg);
-				}
-			}
-			if (newEntity instanceof ItemEntity) {
-				Item item = Items.get(info.get(2));
-				double zz = Double.parseDouble(info.get(3));
-				int lifetime = Integer.parseInt(info.get(4));
-				int timeleft = Integer.parseInt(info.get(5));
-				double xa = Double.parseDouble(info.get(6));
-				double ya = Double.parseDouble(info.get(7));
-				double za = Double.parseDouble(info.get(8));
-				newEntity = new ItemEntity(item, x, y, zz, lifetime, timeleft, xa, ya, za);
-			}
-			if (newEntity instanceof TextParticle) {
-				int textcol = Integer.parseInt(info.get(3));
-				newEntity = new TextParticle(info.get(2), x, y, textcol);
-				//if (Game.debug) System.out.println("Loaded text particle; color: "+Color.toString(textcol)+", text: " + info.get(2));
-			}
-		}
-
-		newEntity.eid = eid; // This will be -1 unless set earlier, so a new one will be generated when adding it to the level.
-		if (newEntity instanceof ItemEntity && eid == -1)
-			Logging.SAVELOAD.warn("Item entity was loaded with no eid");
-
-		int curLevel = Integer.parseInt(info.get(info.size() - 1));
-		if (World.levels[curLevel] != null) {
-			World.levels[curLevel].add(newEntity, x, y);
+		Level level = World.levels[curLevel];
+		if (level != null) {
+			if (newEntity instanceof DungeonChest && ((DungeonChest) newEntity).isLocked())
+				level.chestCount++;
+			level.add(newEntity, x, y);
 		}
 
 		return newEntity;
-	}
-
-	@Nullable
-	private static Entity getEntity(String string, int mobLevel) {
-		switch (string) {
-			case "Player":
-			case "RemotePlayer":
-				return null;
-			case "Cow":
-				return new Cow();
-			case "Sheep":
-				return new Sheep();
-			case "Pig":
-				return new Pig();
-			case "Zombie":
-				return new Zombie(mobLevel);
-			case "Slime":
-				return new Slime(mobLevel);
-			case "Creeper":
-				return new Creeper(mobLevel);
-			case "Skeleton":
-				return new Skeleton(mobLevel);
-			case "Knight":
-				return new Knight(mobLevel);
-			case "Snake":
-				return new Snake(mobLevel);
-			case "AirWizard":
-				if (mobLevel > 1) return null;
-				return new AirWizard();
-			case "Spawner":
-				return new Spawner(new Zombie(1));
-			case "Workbench":
-				return new Crafter(Crafter.Type.Workbench);
-			case "Chest":
-				return new Chest();
-			case "DeathChest":
-				return new DeathChest();
-			case "DungeonChest":
-				return new DungeonChest(null);
-			case "Anvil":
-				return new Crafter(Crafter.Type.Anvil);
-			case "Enchanter":
-				return new Crafter(Crafter.Type.Enchanter);
-			case "Loom":
-				return new Crafter(Crafter.Type.Loom);
-			case "Furnace":
-				return new Crafter(Crafter.Type.Furnace);
-			case "Oven":
-				return new Crafter(Crafter.Type.Oven);
-			case "Bed":
-				return new Bed();
-			case "Tnt":
-				return new Tnt();
-			case "Lantern":
-				return new Lantern(Lantern.Type.NORM);
-			case "Arrow":
-				return new Arrow(new Skeleton(0), 0, 0, Direction.NONE, 0);
-			case "ItemEntity":
-				return new ItemEntity(Items.get("unknown"), 0, 0);
-			case "FireParticle":
-				return new FireParticle(0, 0);
-			case "SmashParticle":
-				return new SmashParticle(0, 0);
-			case "TextParticle":
-				return new TextParticle("", 0, 0, 0);
-			case "KnightStatue":
-				return new KnightStatue(0);
-			case "ObsidianKnight":
-				return new ObsidianKnight(0);
-			case "DyeVat":
-				return new Crafter(Crafter.Type.DyeVat);
-			case "Boat":
-				return new Boat(Direction.NONE);
-			default:
-				Logging.SAVELOAD.error("LOAD ERROR: Unknown or outdated entity requested: " + string);
-				return null;
-		}
 	}
 }

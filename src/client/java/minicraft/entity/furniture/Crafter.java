@@ -64,4 +64,9 @@ public class Crafter extends Furniture {
 	public String toString() {
 		return (type.name().equalsIgnoreCase("DyeVat") ? "Dye Vat" : type.name()) + getDataPrints();
 	}
+
+	@Override
+	public String getSaveName() {
+		return type.name();
+	}
 }

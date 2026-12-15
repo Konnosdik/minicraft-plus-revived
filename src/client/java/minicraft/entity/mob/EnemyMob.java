@@ -1,5 +1,7 @@
 package minicraft.entity.mob;
 
+import java.util.List;
+
 import minicraft.core.Game;
 import minicraft.core.Updater;
 import minicraft.core.io.Settings;
@@ -10,6 +12,8 @@ import minicraft.gfx.SpriteLinker.LinkedSprite;
 import minicraft.level.Level;
 import minicraft.level.tile.Tile;
 import minicraft.level.tile.Tiles;
+import minicraft.saveload.Version;
+import minicraft.util.Logging;
 
 public class EnemyMob extends MobAi {
 
@@ -150,5 +154,21 @@ public class EnemyMob extends MobAi {
 	@Override
 	public int getMaxLevel() {
 		return lvlSprites.length;
+	}
+	
+	@Override
+	public void writeExtra(List<String> out) { super.writeExtra(out); out.add(String.valueOf(lvl)); }
+
+	@Override
+	public void readExtra(List<String> extra, Version worldVer) {
+		super.readExtra(extra, worldVer);
+
+		lvl = Integer.parseInt(extra.get(extra.size() - 1));
+		if (lvl == 0) {
+			Logging.SAVELOAD.debug("Level 0 mob: " + getClass().getSimpleName());
+			lvl = 1;
+		} else if (lvl > getMaxLevel()) {
+			lvl = getMaxLevel();
+		}
 	}
 }

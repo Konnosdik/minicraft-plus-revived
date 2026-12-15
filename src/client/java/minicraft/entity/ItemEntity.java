@@ -151,4 +151,8 @@ public class ItemEntity extends Entity implements ClientTickable {
 		prints.add(0, item.toString());
 		return prints;
 	}
+	
+	@Override
+	public boolean isSaveable() { return false; }
+	
 }

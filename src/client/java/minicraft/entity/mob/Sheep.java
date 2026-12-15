@@ -14,8 +14,10 @@ import minicraft.item.ToolType;
 import minicraft.level.tile.GrassTile;
 import minicraft.level.tile.Tile;
 import minicraft.level.tile.Tiles;
+import minicraft.saveload.Version;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class Sheep extends PassiveMob {
 	private static final HashMap<DyeItem.DyeColor, LinkedSprite[][]> sprites = new HashMap<>();
@@ -112,5 +114,17 @@ public class Sheep extends PassiveMob {
 		dropItem(min, max, Items.get("Raw Beef"));
 
 		super.die();
+	}
+	
+	@Override
+	public void writeExtra(List<String> out) { super.writeExtra(out); out.add(String.valueOf(cut)); }
+
+	@Override
+	public void readExtra(List<String> extra, Version worldVer) {
+		super.readExtra(extra, worldVer);
+
+		if (worldVer.compareTo(new Version("2.0.7-dev1")) >= 0) { // The cut state is saved since 2.0.7-dev1.
+			cut = extra.get(1).equalsIgnoreCase("true");
+		}
 	}
 }

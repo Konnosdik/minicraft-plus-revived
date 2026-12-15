@@ -1,5 +1,7 @@
 package minicraft.entity.furniture;
 
+import java.util.List;
+
 import minicraft.gfx.SpriteLinker.LinkedSprite;
 import minicraft.gfx.SpriteLinker.SpriteType;
 import org.jetbrains.annotations.NotNull;
@@ -44,5 +46,10 @@ public class Lantern extends Furniture {
 	@Override
 	public int getLightRadius() {
 		return type.light;
+	}
+
+	@Override
+	public void writeExtra(List<String> out) {
+		out.add(String.valueOf(type.ordinal()));
 	}
 }

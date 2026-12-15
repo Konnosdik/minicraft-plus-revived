@@ -12,9 +12,11 @@ import minicraft.gfx.SpriteLinker.SpriteType;
 import minicraft.item.Item;
 import minicraft.item.Items;
 import minicraft.item.StackableItem;
+import minicraft.saveload.Version;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Random;
 
 public class DungeonChest extends Chest {
@@ -114,5 +116,18 @@ public class DungeonChest extends Chest {
 		if (!isLocked)
 			return super.interact(player, item, attackDir);
 		return false;
+	}
+	
+	@Override
+	public void writeExtra(List<String> out) {
+	    super.writeExtra(out);
+	    out.add(String.valueOf(isLocked()));
+	}
+
+	@Override
+	public void readExtra(List<String> extra, Version worldVer) {
+		int last = extra.size() - 1; // The last entry is whether it is locked, after the items.
+		loadItems(extra, last, worldVer);
+		setLocked(Boolean.parseBoolean(extra.get(last)));
 	}
 }

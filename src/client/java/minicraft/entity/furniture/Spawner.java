@@ -1,5 +1,7 @@
 package minicraft.entity.furniture;
 
+import java.util.List;
+
 import minicraft.core.Game;
 import minicraft.core.Updater;
 import minicraft.core.io.Sound;
@@ -236,5 +238,11 @@ public class Spawner extends Furniture {
 	@Override
 	public @NotNull Furniture copy() {
 		return new Spawner(mob);
+	}
+
+	@Override
+	public void writeExtra(List<String> out) {
+		out.add(mob.getClass().getSimpleName());
+		out.add(String.valueOf(mob instanceof EnemyMob ? ((EnemyMob) mob).lvl : 1));
 	}
 }

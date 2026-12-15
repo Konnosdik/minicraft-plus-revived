@@ -8,6 +8,7 @@ import minicraft.gfx.Screen;
 import minicraft.item.Item;
 import minicraft.level.Level;
 import minicraft.network.Network;
+import minicraft.saveload.Version;
 import minicraft.util.Logging;
 import org.jetbrains.annotations.Nullable;
 
@@ -431,4 +432,13 @@ public abstract class Entity implements Tickable {
 	public final int hashCode() {
 		return eid;
 	}
+	
+	public boolean isSaveable() { return true; }                 
+	// false: ItemEntity, Arrow, Spark, FireSpark, Particle
+	public String getSaveName() { return getClass().getSimpleName(); }  
+	// override: Crafter->type.name(), Bed->name
+	public void writeExtra(List<String> out) { }                 
+	// default: nothing
+	
+	public void readExtra(List<String> extra, Version worldVer) { }
 }
