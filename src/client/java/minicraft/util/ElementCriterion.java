@@ -14,7 +14,7 @@ public class ElementCriterion {
 		protected @Nullable LocalDateTime completionTime = null; // null if not completed.
 
 		public ElementCriterion(String trigger, JSONObject conditions) {
-			this.trigger = AdvancementTrigger.getTrigger(trigger);
+			this.trigger = TriggerRegistry.getTrigger(trigger);
 			this.conditions = this.trigger.conditions.createCriterionConditions(conditions);
 		}
 

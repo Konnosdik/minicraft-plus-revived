@@ -1,11 +1,12 @@
 package minicraft.util;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import minicraft.item.Item;
@@ -15,7 +16,7 @@ import minicraft.item.ToolItem;
 
 public class ItemConditions {
 	
-		final HashSet<String> items = new HashSet<>();
+		private final HashSet<String> items = new HashSet<>();
 		private final @Nullable Rangeable<Integer> count;
 		private final @Nullable Rangeable<Integer> durability;
 
@@ -39,23 +40,11 @@ public class ItemConditions {
 				items.add(itemItemsJson.getString(j));
 			}
 
-			if (json.has("count")) try {
-				int val = json.getInt("count");
-				count = new Rangeable<>(val, val);
-			} catch (JSONException e) { // Not an integer.
-				JSONObject val = json.getJSONObject("count");
-				count = new Rangeable<>(val.has("min") ? val.getInt("min") : null,
-					val.has("max") ? val.getInt("max") : null);
-			}
+			if (json.has("count"))
+				count = Rangeable.fromJson(json, "count", JSONObject::getInt);
 
-			if (json.has("durability")) try {
-				int val = json.getInt("durability");
-				durability = new Rangeable<>(val, val);
-			} catch (JSONException e) { // Not an integer.
-				JSONObject val = json.getJSONObject("durability");
-				durability = new Rangeable<>(val.has("min") ? val.getInt("min") : null,
-					val.has("max") ? val.getInt("max") : null);
-			}
+			if (json.has("durability"))
+				durability = Rangeable.fromJson(json, "durability", JSONObject::getInt);
 
 			return new ItemConditions(items, count, durability);
 		}
@@ -69,6 +58,11 @@ public class ItemConditions {
 				if (!durability.inRange(((ToolItem) item).dur))
 					return false;
 			return items.isEmpty() || items.stream().anyMatch(s -> s.equalsIgnoreCase(item.getName()));
+		}
+		
+		
+		List<String> getItems() {
+			return new ArrayList<>(items);
 		}
 }
 

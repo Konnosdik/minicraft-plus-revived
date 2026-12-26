@@ -1,6 +1,10 @@
 package minicraft.util;
 
+import java.util.function.BiFunction;
+
 import org.jetbrains.annotations.Nullable;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 
 public class Rangeable<T extends Number & Comparable<T>> {
@@ -33,5 +37,19 @@ public class Rangeable<T extends Number & Comparable<T>> {
 					max == null ? "min: " + min :
 						String.format("min: %s;max: %s", min, max);
 		}
+		
+		
+		static <N extends Number & Comparable<N>> Rangeable<N> fromJson(JSONObject json, String key, BiFunction<JSONObject, String, N> getter) {
+			try {
+				N val = getter.apply(json, key);
+				return new Rangeable<>(val, val);
+			} catch (JSONException e) { // Not a single number.
+				
+				JSONObject range = json.getJSONObject(key);
+				return new Rangeable<>(range.has("min") ? getter.apply(range, "min") : null,
+				range.has("max") ? getter.apply(range, "max") : null);
+			}
+		}
+		
 }
 

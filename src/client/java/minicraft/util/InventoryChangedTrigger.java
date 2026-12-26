@@ -55,15 +55,12 @@ public class InventoryChangedTrigger extends AdvancementTrigger{
 						if (!criterionConditions.items.isEmpty() && !isConditionalMatched(items, criterionConditions.items)) {
 							continue;
 						}
-						pendingCompletedCriteria.add(criterion); // All conditions passed.
+						addPendingCriterion(criterion);
 					}
 				}
 			}
 		}
 
-		/**
-		 * Modified from {@link #test(List, List)}.
-		 */
 		private static boolean isConditionalMatched(ArrayList<Item> items,
 		                                            HashSet<ItemConditions> itemConditions) {
 			Set<HashMap<ItemConditions, String>> combinations = new HashSet<>();
@@ -71,9 +68,9 @@ public class InventoryChangedTrigger extends AdvancementTrigger{
 			List<ItemConditions> conditionsList = new ArrayList<>();
 			List<List<String>> itemStringCombinations = new ArrayList<>();
 			itemConditions.forEach(c -> {
-				if (!c.items.isEmpty()) {
+				if (!c.getItems().isEmpty()) {
 					conditionsList.add(c);
-					itemStringCombinations.add(new ArrayList<>(c.items));
+					itemStringCombinations.add(c.getItems());
 				}
 			});
 			if (!conditionsList.isEmpty()) getCombinations(combinationsOutput, itemStringCombinations);
@@ -96,9 +93,6 @@ public class InventoryChangedTrigger extends AdvancementTrigger{
 			}
 		}
 
-		/**
-		 * Used by {@link #allMatch(Collection, Collection, HashMap)} for conditional check for each element.
-		 */
 		private static boolean isMatched(Item item,ItemConditions itemConditions,
 		                                 @Nullable String selectedItem) {
 			if (!itemConditions.matches(item))
@@ -106,41 +100,10 @@ public class InventoryChangedTrigger extends AdvancementTrigger{
 			return selectedItem == null || item.getName().equalsIgnoreCase(selectedItem);
 		}
 
-		/**
-		 * Modified from {@link #containsAll(List, List)}.
-		 */
 		private static boolean allMatch(Collection<Item> source, Collection<ItemConditions> target,
 		                                HashMap<ItemConditions, String> selectedItems) {
 			for (Item e : source) {
 				target.removeIf(conditions1 -> isMatched(e, conditions1, selectedItems.get(conditions1)));
-				if (target.isEmpty()) {
-					return true;
-				}
-			}
-
-			return target.size() == 0;
-		}
-
-		/**
-		 * Original archive of array elements matching.
-		 */
-		@SuppressWarnings("unused") // Keeping for future reference.
-		private static <T> boolean test(List<T> list, List<List<T>> matcher) {
-			List<List<T>> combinations = new ArrayList<>();
-			getCombinations(combinations, matcher);
-			for (List<T> matcher1 : combinations) {
-				if (containsAll(list, matcher1))
-					return true;
-			}
-			return false;
-		}
-
-		/**
-		 * Original archive of array elements matching.
-		 */
-		private static <T> boolean containsAll(List<T> source, List<T> target) {
-			for (T e : source) {
-				target.remove(e);
 				if (target.isEmpty()) {
 					return true;
 				}
@@ -191,32 +154,14 @@ public class InventoryChangedTrigger extends AdvancementTrigger{
 
 				JSONObject slotsJson = json.optJSONObject("slots");
 				if (slotsJson != null) {
-					if (slotsJson.has("empty")) try {
-						int val = slotsJson.getInt("empty");
-						slotsEmpty = new Rangeable<>(val, val);
-					} catch (JSONException e) { // Not an integer.
-						JSONObject val = slotsJson.getJSONObject("empty");
-						slotsEmpty = new Rangeable<>(val.has("min") ? val.getInt("min") : null,
-							val.has("max") ? val.getInt("max") : null);
-					}
+					if (slotsJson.has("empty"))
+						slotsEmpty = Rangeable.fromJson(slotsJson, "empty", JSONObject::getInt);
 
-					if (slotsJson.has("full")) try {
-						int val = slotsJson.getInt("full");
-						slotsFull = new Rangeable<>(val, val);
-					} catch (JSONException e) { // Not an integer.
-						JSONObject val = slotsJson.getJSONObject("full");
-						slotsFull = new Rangeable<>(val.has("min") ? val.getInt("min") : null,
-							val.has("max") ? val.getInt("max") : null);
-					}
+					if (slotsJson.has("full"))
+						slotsFull = Rangeable.fromJson(slotsJson, "full", JSONObject::getInt);
 
-					if (slotsJson.has("occupied")) try {
-						int val = slotsJson.getInt("occupied");
-						slotsOccupied = new Rangeable<>(val, val);
-					} catch (JSONException e) { // Not an integer.
-						JSONObject val = slotsJson.getJSONObject("occupied");
-						slotsOccupied = new Rangeable<>(val.has("min") ? val.getInt("min") : null,
-							val.has("max") ? val.getInt("max") : null);
-					}
+					if (slotsJson.has("occupied"))
+						slotsOccupied = Rangeable.fromJson(slotsJson, "occupied", JSONObject::getInt);
 				}
 
 				return new InventoryChangedCriterionConditions(items, slotsEmpty, slotsFull, slotsOccupied);

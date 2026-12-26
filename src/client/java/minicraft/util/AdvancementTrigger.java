@@ -1,6 +1,5 @@
 package minicraft.util;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
@@ -34,19 +33,9 @@ public abstract class AdvancementTrigger {
 			this.conditions = conditions;
 		}
 
-		private static final HashMap<String, AdvancementTrigger> triggers = new HashMap<>();
 
-		static {
-			triggers.put("impossible", ImpossibleTrigger.INSTANCE);
-			triggers.put("inventory_changed", InventoryChangedTrigger.INSTANCE);
-			triggers.put("placed_tile", PlacedTileTrigger.INSTANCE);
-			//noinspection StaticInitializerReferencesSubClass
-			triggers.put("item_used_on_tile", ItemUsedOnTileTrigger.INSTANCE);
-		}
-
-		@NotNull
-		public static AdvancementTrigger getTrigger(String key) {
-			return triggers.getOrDefault(key, ImpossibleTrigger.INSTANCE);
+		protected static void addPendingCriterion(ElementCriterion criterion) {
+			pendingCompletedCriteria.add(criterion);
 		}
 
 		protected final HashSet<ElementCriterion> registeredCriteria = new HashSet<>();

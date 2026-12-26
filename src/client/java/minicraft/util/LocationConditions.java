@@ -52,23 +52,12 @@ public class LocationConditions {
 			}
 
 			JSONObject positionJson = json.optJSONObject("position");
-			if (json.has("x")) try {
-				double val = positionJson.getDouble("x");
-				x = new Rangeable<>(val, val);
-			} catch (JSONException e) { // Not an integer.
-				JSONObject val = positionJson.getJSONObject("x");
-				x = new Rangeable<>(val.has("min") ? val.getDouble("min") : null,
-					val.has("max") ? val.getDouble("max") : null);
-			}
 
-			if (json.has("y")) try {
-				double val = positionJson.getDouble("y");
-				y = new Rangeable<>(val, val);
-			} catch (JSONException e) { // Not an integer.
-				JSONObject val = positionJson.getJSONObject("y");
-				y = new Rangeable<>(val.has("min") ? val.getDouble("min") : null,
-					val.has("max") ? val.getDouble("max") : null);
-			}
+			if (json.has("x"))
+				x = Rangeable.fromJson(positionJson, "x", JSONObject::getDouble);
+
+			if (json.has("y"))
+				y = Rangeable.fromJson(positionJson, "y", JSONObject::getDouble);
 
 			return new LocationConditions(tiles, level, data, x, y);
 		}
