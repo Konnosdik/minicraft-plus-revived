@@ -12,7 +12,7 @@ import minicraft.item.Items;
 import minicraft.item.ToolItem;
 import minicraft.item.ToolType;
 import minicraft.level.Level;
-import minicraft.util.AdvancementElement;
+import minicraft.util.ItemUsedOnTileTrigger;
 
 public class FlowerTile extends Tile {
 	public enum FlowerVariant {
@@ -89,8 +89,8 @@ public class FlowerTile extends Tile {
 					level.setTile(x, y, Tiles.get("Grass"));
 					Sound.play("monsterhurt");
 					level.dropItem((x << 4) + 8, (y << 4) + 8, Items.get(FlowerVariant.values()[level.getData(x, y)].name));
-					AdvancementElement.AdvancementTrigger.ItemUsedOnTileTrigger.INSTANCE.trigger(
-						new AdvancementElement.AdvancementTrigger.ItemUsedOnTileTrigger.ItemUsedOnTileTriggerConditionHandler.ItemUsedOnTileTriggerConditions(
+					ItemUsedOnTileTrigger.INSTANCE.trigger(
+						new ItemUsedOnTileTrigger.ItemUsedOnTileTriggerConditionHandler.ItemUsedOnTileTriggerConditions(
 							item, this, data, x, y, level.depth));
 					return true;
 				}

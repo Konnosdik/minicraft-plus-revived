@@ -15,7 +15,7 @@ import minicraft.screen.LevelTransitionDisplay;
 import minicraft.screen.PlayerDeathDisplay;
 import minicraft.screen.TutorialDisplayHandler;
 import minicraft.screen.WorldSelectDisplay;
-import minicraft.util.AdvancementElement;
+import minicraft.util.AdvancementTrigger;
 import minicraft.util.Logging;
 
 import java.awt.GraphicsDevice;
@@ -183,7 +183,7 @@ public class Updater extends Game {
 
 			input.tick(); // INPUT TICK; no other class should call this, I think...especially the *Menu classes.
 			TutorialDisplayHandler.tick(input);
-			AdvancementElement.AdvancementTrigger.tick();
+			AdvancementTrigger.tick();
 
 			if (currentDisplay != null) {
 				// A menu is active.

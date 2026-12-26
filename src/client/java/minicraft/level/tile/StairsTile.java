@@ -12,7 +12,7 @@ import minicraft.gfx.SpriteLinker.SpriteType;
 import minicraft.item.Item;
 import minicraft.item.PowerGloveItem;
 import minicraft.level.Level;
-import minicraft.util.AdvancementElement;
+import minicraft.util.ItemUsedOnTileTrigger;
 
 public class StairsTile extends Tile {
 	private static SpriteAnimation down = new SpriteAnimation(SpriteType.Tile, "stairs_down");
@@ -45,8 +45,8 @@ public class StairsTile extends Tile {
 			int data = level.getData(xt, yt);
 			level.setTile(xt, yt, Tiles.get("Grass"));
 			Sound.play("monsterhurt");
-			AdvancementElement.AdvancementTrigger.ItemUsedOnTileTrigger.INSTANCE.trigger(
-				new AdvancementElement.AdvancementTrigger.ItemUsedOnTileTrigger.ItemUsedOnTileTriggerConditionHandler.ItemUsedOnTileTriggerConditions(
+			ItemUsedOnTileTrigger.INSTANCE.trigger(
+				new ItemUsedOnTileTrigger.ItemUsedOnTileTriggerConditionHandler.ItemUsedOnTileTriggerConditions(
 					item, this, data, xt, yt, level.depth));
 			return true;
 		} else {

@@ -20,6 +20,8 @@ import minicraft.screen.entry.ListEntry;
 import minicraft.screen.entry.SelectEntry;
 import minicraft.screen.entry.StringEntry;
 import minicraft.util.AdvancementElement;
+import minicraft.util.AdvancementLoader;
+import minicraft.util.ElementCriterion;
 import minicraft.util.Logging;
 import minicraft.util.Quest;
 import minicraft.util.Quest.QuestSeries;
@@ -69,12 +71,12 @@ public class QuestsDisplay extends Display {
 	}
 
 	private static void loadSeries(String key, JSONObject json) {
-		HashMap<String, AdvancementElement.ElementCriterion> criteria = new HashMap<>();
+		HashMap<String, ElementCriterion> criteria = new HashMap<>();
 		JSONObject criteriaJson = json.optJSONObject("criteria"); // Optional
 		if (criteriaJson != null) {
 			for (String k : criteriaJson.keySet()) {
 				JSONObject criterion = criteriaJson.getJSONObject(k);
-				criteria.put(k, new AdvancementElement.ElementCriterion(criterion.getString("trigger"), criterion.getJSONObject("conditions")));
+				criteria.put(k, new ElementCriterion(criterion.getString("trigger"), criterion.getJSONObject("conditions")));
 			}
 		}
 
@@ -91,11 +93,11 @@ public class QuestsDisplay extends Display {
 			}
 		}
 
-		HashMap<String, AdvancementElement.ElementCriterion> unlockingCriteria = new HashMap<>();
+		HashMap<String, ElementCriterion> unlockingCriteria = new HashMap<>();
 		JSONObject unlockingCriteriaJson = json.getJSONObject("unlocking_criteria");
 		for (String k : unlockingCriteriaJson.keySet()) {
 			JSONObject criterion = unlockingCriteriaJson.getJSONObject(k);
-			unlockingCriteria.put(k, new AdvancementElement.ElementCriterion(criterion.getString("trigger"), criterion.getJSONObject("conditions")));
+			unlockingCriteria.put(k, new ElementCriterion(criterion.getString("trigger"), criterion.getJSONObject("conditions")));
 		}
 
 		HashSet<HashSet<String>> unlockingRequirements = new HashSet<>();
@@ -118,18 +120,18 @@ public class QuestsDisplay extends Display {
 			quests.put(quest.key, quest);
 		}
 
-		AdvancementElement.ElementRewards rewards = AdvancementElement.loadRewards(json.optJSONObject("rewards"));
+		AdvancementElement.ElementRewards rewards = AdvancementLoader.loadRewards(json.optJSONObject("rewards"));
 		series.add(new QuestSeries(key, json.getString("description"), criteria,
 			rewards, requirements, quests, unlockingCriteria, unlockingRequirements));
 	}
 
 	private static Quest loadQuest(String key, JSONObject json) {
-		HashMap<String, AdvancementElement.ElementCriterion> criteria = new HashMap<>();
+		HashMap<String, ElementCriterion> criteria = new HashMap<>();
 		JSONObject criteriaJson = json.getJSONObject("criteria");
 		if (criteriaJson.isEmpty()) throw new IndexOutOfBoundsException("criteria is empty.");
 		for (String k : criteriaJson.keySet()) {
 			JSONObject criterion = criteriaJson.getJSONObject(k);
-			criteria.put(k, new AdvancementElement.ElementCriterion(criterion.getString("trigger"), criterion.getJSONObject("conditions")));
+			criteria.put(k, new ElementCriterion(criterion.getString("trigger"), criterion.getJSONObject("conditions")));
 		}
 
 		HashSet<HashSet<String>> requirements = new HashSet<>();
@@ -145,12 +147,12 @@ public class QuestsDisplay extends Display {
 			}
 		}
 
-		HashMap<String, AdvancementElement.ElementCriterion> unlockingCriteria = new HashMap<>();
+		HashMap<String, ElementCriterion> unlockingCriteria = new HashMap<>();
 		JSONObject unlockingCriteriaJson = json.optJSONObject("unlocking_criteria");
 		if (unlockingCriteriaJson != null) {
 			for (String k : unlockingCriteriaJson.keySet()) {
 				JSONObject criterion = unlockingCriteriaJson.getJSONObject(k);
-				unlockingCriteria.put(k, new AdvancementElement.ElementCriterion(criterion.getString("trigger"), criterion.getJSONObject("conditions")));
+				unlockingCriteria.put(k, new ElementCriterion(criterion.getString("trigger"), criterion.getJSONObject("conditions")));
 			}
 		}
 
@@ -167,7 +169,7 @@ public class QuestsDisplay extends Display {
 			}
 		}
 
-		AdvancementElement.ElementRewards rewards = AdvancementElement.loadRewards(json.optJSONObject("rewards"));
+		AdvancementElement.ElementRewards rewards = AdvancementLoader.loadRewards(json.optJSONObject("rewards"));
 		return new Quest(key, json.getString("description"), criteria,
 			rewards, requirements, json.optString("parent", null), unlockingCriteria, unlockingRequirements);
 	}

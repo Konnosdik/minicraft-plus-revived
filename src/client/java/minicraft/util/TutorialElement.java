@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.Map;
 
 public class TutorialElement extends AdvancementElement {
-	public TutorialElement(String key, String description, Map<String, AdvancementElement.ElementCriterion> criteria, ElementRewards rewards) {
+	public TutorialElement(String key, String description, Map<String, ElementCriterion> criteria, ElementRewards rewards) {
 		super(key, description, criteria, rewards, new HashSet<>(), new HashMap<>(), new HashSet<>());
 	}
 

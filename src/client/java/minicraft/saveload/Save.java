@@ -44,7 +44,7 @@ import minicraft.screen.SignDisplay;
 import minicraft.screen.SkinDisplay;
 import minicraft.screen.TutorialDisplayHandler;
 import minicraft.screen.WorldSelectDisplay;
-import minicraft.util.AdvancementElement;
+import minicraft.util.AdvancementLoader;
 import minicraft.util.Logging;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -309,7 +309,7 @@ public class Save {
 			JSONObject fileObj = new JSONObject();
 			fileObj.put("Version", Game.VERSION.toString());
 			TutorialDisplayHandler.save(fileObj);
-			AdvancementElement.saveRecipeUnlockingElements(fileObj);
+			AdvancementLoader.saveRecipeUnlockingElements(fileObj);
 			QuestsDisplay.save(fileObj);
 			try {
 				writeJSONToFile(location + "advancements.json", fileObj.toString(4));

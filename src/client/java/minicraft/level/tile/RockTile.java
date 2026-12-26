@@ -18,7 +18,7 @@ import minicraft.item.Items;
 import minicraft.item.ToolItem;
 import minicraft.item.ToolType;
 import minicraft.level.Level;
-import minicraft.util.AdvancementElement;
+import minicraft.util.ItemUsedOnTileTrigger;
 
 // This is the normal stone you see underground and on the surface, that drops coal and stone.
 
@@ -59,8 +59,8 @@ public class RockTile extends Tile {
 				// Drop coal since we use a pickaxe.
 				dropCoal = true;
 				hurt(level, xt, yt, tool.getDamage());
-				AdvancementElement.AdvancementTrigger.ItemUsedOnTileTrigger.INSTANCE.trigger(
-					new AdvancementElement.AdvancementTrigger.ItemUsedOnTileTrigger.ItemUsedOnTileTriggerConditionHandler.ItemUsedOnTileTriggerConditions(
+				ItemUsedOnTileTrigger.INSTANCE.trigger(
+					new ItemUsedOnTileTrigger.ItemUsedOnTileTriggerConditionHandler.ItemUsedOnTileTriggerConditions(
 						item, this, data, xt, yt, level.depth));
 				return true;
 			}

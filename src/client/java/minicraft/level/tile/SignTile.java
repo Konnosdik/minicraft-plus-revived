@@ -18,7 +18,7 @@ import minicraft.level.Level;
 import minicraft.level.tile.entity.SignTileEntity;
 import minicraft.screen.SignDisplay;
 import minicraft.screen.SignDisplayMenu;
-import minicraft.util.AdvancementElement;
+import minicraft.util.ItemUsedOnTileTrigger;
 import org.tinylog.Logger;
 
 public class SignTile extends Tile {
@@ -54,8 +54,8 @@ public class SignTile extends Tile {
 				SignDisplay.removeSign(level.depth, xt, yt);
 				Sound.play("monsterhurt");
 				level.dropItem(xt*16+8, yt*16+8, Items.get("Sign"));
-				AdvancementElement.AdvancementTrigger.ItemUsedOnTileTrigger.INSTANCE.trigger(
-					new AdvancementElement.AdvancementTrigger.ItemUsedOnTileTrigger.ItemUsedOnTileTriggerConditionHandler.ItemUsedOnTileTriggerConditions(
+				ItemUsedOnTileTrigger.INSTANCE.trigger(
+					new ItemUsedOnTileTrigger.ItemUsedOnTileTriggerConditionHandler.ItemUsedOnTileTriggerConditions(
 						item, this, data, xt, yt, level.depth));
 				return true;
 			}

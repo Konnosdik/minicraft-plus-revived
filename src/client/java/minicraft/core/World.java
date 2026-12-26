@@ -14,7 +14,7 @@ import minicraft.screen.SignDisplay;
 import minicraft.screen.TutorialDisplayHandler;
 import minicraft.screen.WorldGenDisplay;
 import minicraft.screen.WorldSelectDisplay;
-import minicraft.util.AdvancementElement;
+import minicraft.util.AdvancementLoader;
 import minicraft.util.Logging;
 import org.jetbrains.annotations.Nullable;
 import org.tinylog.Logger;
@@ -156,7 +156,7 @@ public class World extends Game {
 			QuestsDisplay.resetGameQuests();
 			CraftingDisplay.resetRecipeUnlocks();
 			TutorialDisplayHandler.reset(true);
-			AdvancementElement.resetRecipeUnlockingElements();
+			AdvancementLoader.resetRecipeUnlockingElements();
 			SignDisplay.resetSignTexts();
 		}
 

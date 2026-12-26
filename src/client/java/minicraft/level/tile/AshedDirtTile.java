@@ -10,7 +10,7 @@ import minicraft.item.Items;
 import minicraft.item.ToolItem;
 import minicraft.item.ToolType;
 import minicraft.level.Level;
-import minicraft.util.AdvancementElement;
+import minicraft.util.ItemUsedOnTileTrigger;
 
 public class AshedDirtTile extends Tile {
 
@@ -27,8 +27,8 @@ public class AshedDirtTile extends Tile {
 					level.setTile(xt, yt, Tiles.get("Hole"));
 					Sound.play("monsterhurt");
 					level.dropItem((xt << 4) + 8, (yt << 4) + 8, Items.get("Ashed Dirt"));
-					AdvancementElement.AdvancementTrigger.ItemUsedOnTileTrigger.INSTANCE.trigger(
-						new AdvancementElement.AdvancementTrigger.ItemUsedOnTileTrigger.ItemUsedOnTileTriggerConditionHandler.ItemUsedOnTileTriggerConditions(
+					ItemUsedOnTileTrigger.INSTANCE.trigger(
+						new ItemUsedOnTileTrigger.ItemUsedOnTileTriggerConditionHandler.ItemUsedOnTileTriggerConditions(
 							item, this, data, xt, yt, level.depth));
 					return true;
 				}

@@ -56,7 +56,7 @@ import minicraft.screen.PauseDisplay;
 import minicraft.screen.PlayerInvDisplay;
 import minicraft.screen.SkinDisplay;
 import minicraft.screen.WorldSelectDisplay;
-import minicraft.util.AdvancementElement;
+import minicraft.util.InventoryChangedTrigger;
 import minicraft.util.Logging;
 import minicraft.util.Vector2;
 import org.jetbrains.annotations.NotNull;
@@ -156,8 +156,8 @@ public class Player extends Mob implements ItemHolder, ClientTickable {
 		// Since this implementation will be deleted by Better Creative Mode Inventory might not implemented correctly
 		inventory = new Inventory() { // Registering all triggers to InventoryChanged.
 			private void triggerTrigger() {
-				AdvancementElement.AdvancementTrigger.InventoryChangedTrigger.INSTANCE.trigger(
-					new AdvancementElement.AdvancementTrigger.InventoryChangedTrigger.InventoryChangedTriggerConditionHandler.InventoryChangedTriggerConditions(this)
+				InventoryChangedTrigger.INSTANCE.trigger(
+					new InventoryChangedTrigger.InventoryChangedTriggerConditionHandler.InventoryChangedTriggerConditions(this)
 				);
 			}
 

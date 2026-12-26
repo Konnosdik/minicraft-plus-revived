@@ -55,7 +55,7 @@ public class Quest extends AdvancementElement {
 	public static class QuestSeries extends AdvancementElement {
 		private final HashMap<String, Quest> quests = new HashMap<>();
 
-		public QuestSeries(String key, String description, Map<String, AdvancementElement.ElementCriterion> criteria,
+		public QuestSeries(String key, String description, Map<String, ElementCriterion> criteria,
 		                   @Nullable AdvancementElement.ElementRewards rewards, @NotNull Set<HashSet<String>> requirements,
 		                   @NotNull Map<String, Quest> quests, @NotNull HashMap<String, ElementCriterion> unlockingCriteria,
 		                   @NotNull Set<HashSet<String>> unlockingRequirements) {

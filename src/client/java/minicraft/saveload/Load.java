@@ -68,7 +68,7 @@ import minicraft.screen.TutorialDisplayHandler;
 import minicraft.screen.WorldSelectDisplay;
 import minicraft.screen.entry.ListEntry;
 import minicraft.screen.entry.StringEntry;
-import minicraft.util.AdvancementElement;
+import minicraft.util.AdvancementLoader;
 import minicraft.util.Logging;
 import org.jetbrains.annotations.Nullable;
 import org.json.JSONArray;
@@ -933,7 +933,7 @@ public class Load {
 				@SuppressWarnings("unused")
 				Version dataVersion = new Version(questsObj.getString("Version"));
 				TutorialDisplayHandler.load(questsObj);
-				AdvancementElement.loadRecipeUnlockingElements(questsObj);
+				AdvancementLoader.loadRecipeUnlockingElements(questsObj);
 				QuestsDisplay.load(questsObj);
 				advancementsLoadSucceeded = true;
 			} catch (IOException e) {
@@ -945,7 +945,7 @@ public class Load {
 
 		if (!advancementsLoadSucceeded) {
 			TutorialDisplayHandler.reset(false);
-			AdvancementElement.resetRecipeUnlockingElements();
+			AdvancementLoader.resetRecipeUnlockingElements();
 			QuestsDisplay.resetGameQuests();
 		}
 
@@ -1046,7 +1046,7 @@ public class Load {
 				@SuppressWarnings("unused")
 				Version dataVersion = new Version(questsObj.getString("Version"));
 				TutorialDisplayHandler.load(questsObj);
-				AdvancementElement.loadRecipeUnlockingElements(questsObj);
+				AdvancementLoader.loadRecipeUnlockingElements(questsObj);
 				QuestsDisplay.load(questsObj);
 				advancementsLoadSucceeded = true;
 			} catch (IOException e) {
@@ -1058,7 +1058,7 @@ public class Load {
 
 		if (!advancementsLoadSucceeded) {
 			TutorialDisplayHandler.reset(false);
-			AdvancementElement.resetRecipeUnlockingElements();
+			AdvancementLoader.resetRecipeUnlockingElements();
 			QuestsDisplay.resetGameQuests();
 		}
 

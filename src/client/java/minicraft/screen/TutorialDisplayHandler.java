@@ -12,6 +12,8 @@ import minicraft.gfx.Screen;
 import minicraft.saveload.Load;
 import minicraft.screen.entry.StringEntry;
 import minicraft.util.AdvancementElement;
+import minicraft.util.AdvancementLoader;
+import minicraft.util.ElementCriterion;
 import minicraft.util.Logging;
 import minicraft.util.TutorialElement;
 import org.json.JSONObject;
@@ -45,15 +47,15 @@ public class TutorialDisplayHandler {
 	}
 
 	private static void loadTutorialElement(String criterionName, JSONObject json) {
-		HashMap<String, AdvancementElement.ElementCriterion> criteria = new HashMap<>();
+		HashMap<String, ElementCriterion> criteria = new HashMap<>();
 		JSONObject criteriaJson = json.getJSONObject("criteria");
 		if (criteriaJson.isEmpty()) throw new IndexOutOfBoundsException("criteria is empty.");
 		for (String key : criteriaJson.keySet()) {
 			JSONObject criterion = criteriaJson.getJSONObject(key);
-			criteria.put(key, new AdvancementElement.ElementCriterion(criterion.getString("trigger"), criterion.getJSONObject("conditions")));
+			criteria.put(key, new ElementCriterion(criterion.getString("trigger"), criterion.getJSONObject("conditions")));
 		}
 
-		AdvancementElement.ElementRewards rewards = AdvancementElement.loadRewards(json.optJSONObject("rewards"));
+		AdvancementElement.ElementRewards rewards = AdvancementLoader.loadRewards(json.optJSONObject("rewards"));
 		// Index is required as the JSONObject is using unordered map.
 		tutorialElements.set(json.getInt("index"), new TutorialElement(criterionName, json.getString("description"), criteria, rewards));
 	}
